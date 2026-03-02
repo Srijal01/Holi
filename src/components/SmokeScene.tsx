@@ -60,40 +60,53 @@ export default function SmokeScene() {
         case 0: // top
           x = Math.random() * canvas.width;
           y = -50;
-          vx = (Math.random() - 0.5) * 2;
-          vy = Math.random() * 1 + 0.5;
+          vx = (Math.random() - 0.5) * 3;
+          vy = Math.random() * 2 + 1;
           break;
         case 1: // right
           x = canvas.width + 50;
           y = Math.random() * canvas.height;
-          vx = -(Math.random() * 1 + 0.5);
-          vy = (Math.random() - 0.5) * 2;
+          vx = -(Math.random() * 2 + 1);
+          vy = (Math.random() - 0.5) * 3;
           break;
         case 2: // bottom
           x = Math.random() * canvas.width;
           y = canvas.height + 50;
-          vx = (Math.random() - 0.5) * 2;
-          vy = -(Math.random() * 1 + 0.5);
+          vx = (Math.random() - 0.5) * 3;
+          vy = -(Math.random() * 2 + 1);
           break;
         default: // left
           x = -50;
           y = Math.random() * canvas.height;
-          vx = Math.random() * 1 + 0.5;
-          vy = (Math.random() - 0.5) * 2;
+          vx = Math.random() * 2 + 1;
+          vy = (Math.random() - 0.5) * 3;
       }
 
       blobs.push({
         x, y, vx, vy,
-        size: 30 + Math.random() * 50,
+        size: 50 + Math.random() * 80,
         color,
         life: 1,
-        growthRate: 1 + Math.random() * 2
+        growthRate: 1.5 + Math.random() * 2
       });
     }
 
-    // Create initial blobs
+    // Create initial blobs in center for immediate visibility
     for (let i = 0; i < 50; i++) {
-      setTimeout(() => createColorBlob(), i * 50);
+      setTimeout(() => {
+        if (!canvas) return;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        blobs.push({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 400,
+          y: canvas.height / 2 + (Math.random() - 0.5) * 300,
+          vx: (Math.random() - 0.5) * 3,
+          vy: (Math.random() - 0.5) * 3,
+          size: 50 + Math.random() * 80,
+          color,
+          life: 1,
+          growthRate: 1.5 + Math.random() * 2
+        });
+      }, i * 50);
     }
 
     // Continuously create new blobs
@@ -110,8 +123,8 @@ export default function SmokeScene() {
       
       animationId = requestAnimationFrame(animate);
 
-      // Dark fade for trail effect
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      // Very light fade for longer trails
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.01)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Update and draw blobs
@@ -125,17 +138,17 @@ export default function SmokeScene() {
         // Grow and spread
         blob.size += blob.growthRate;
         
-        // Fade out
-        blob.life -= 0.003;
+        // Fade out slowly
+        blob.life -= 0.001;
 
-        if (blob.life <= 0 || blob.size > 400) {
+        if (blob.life <= 0 || blob.size > 500) {
           blobs.splice(i, 1);
           continue;
         }
 
         // Draw spreading color with glow effect
         const { r, g, b } = blob.color;
-        const alpha = blob.life * 0.8; // Increased from 0.6 for more visibility
+        const alpha = Math.min(blob.life * 1.2, 0.95); // Much more visible
 
         // Multiple layers for glow/spread effect
         for (let layer = 3; layer > 0; layer--) {
